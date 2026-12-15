@@ -1,0 +1,379 @@
+﻿<Window x:Class="OrgaLanceur.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:OrgaLanceur"
+        Title="OrgaLanceur v1.3.0 — Scripts, Debloat, Organisateur &amp; VideoAVI"
+        Icon="pack://application:,,,/Assets/OrgaLanceur.ico"
+        Width="1180" Height="880" MinWidth="1000" MinHeight="780"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="#0E131D"
+        Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI Variable, Segoe UI"
+        AllowDrop="True"
+        DragEnter="Window_DragEnter"
+        Drop="Window_Drop">
+  <Grid>
+    <Border x:Name="GlassTintLayer" Background="#6A0B1019" IsHitTestVisible="False"/>
+
+    <Grid Margin="22">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <DockPanel Grid.Row="0" Margin="0,0,0,14">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="44" Height="44" CornerRadius="11" Background="#9C192132" BorderBrush="{DynamicResource Accent}" BorderThickness="1.5" Margin="0,0,14,0">
+            <Image Source="pack://application:,,,/Assets/OrgaLanceur.ico" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock Text="OrgaLanceur" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource Text}"/>
+              <Border Background="#8C232042" BorderBrush="{DynamicResource Accent}" BorderThickness="1" CornerRadius="6" Padding="8,2" Margin="12,2,0,0" VerticalAlignment="Center">
+                <TextBlock Text="v1.3.0 • By SetyX_ • Décembre 2026 • VideoAVI intégré" FontSize="11" FontWeight="SemiBold" Foreground="#D4CEFF"/>
+              </Border>
+            </StackPanel>
+            <TextBlock Text="Scripts PowerShell, Debloat Windows (Chris Titus), Mises à jour winget, Tri intelligent &amp; Vidéos AVI" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="1,2,0,0"/>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Background="{DynamicResource GlassCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Ellipse x:Name="HealthDot" Width="9" Height="9" Fill="#47C28B" Margin="0,0,8,0"/>
+              <TextBlock x:Name="HealthText" Text="Environnement prêt" Foreground="{DynamicResource Muted}" FontSize="12"/>
+            </StackPanel>
+          </Border>
+          <Button x:Name="QuickDebloatButton" Content="⚡ Debloat WinUtil" Background="{DynamicResource Accent}" BorderBrush="{DynamicResource AccentHover}" Margin="0,0,8,0" Click="QuickDebloatButton_Click" ToolTip="Ouvre immédiatement Chris Titus Tech Windows Utility (irm https://christitus.com/win | iex)"/>
+          <Button x:Name="BackdropToggleButton" Content="🪟 Fond : Acrylic Win11" Margin="0,0,8,0" Click="BackdropToggleButton_Click" ToolTip="Basculer entre Acrylic, Mica et Opaque"/>
+          <Button x:Name="QuickUpdateButton" Content="↻ Mises à jour" Click="QuickUpdateButton_Click" ToolTip="Vérifier les mises à jour winget et outils"/>
+        </StackPanel>
+      </DockPanel>
+
+      <TabControl x:Name="MainTabs" Grid.Row="1" SelectionChanged="MainTabs_SelectionChanged">
+
+        <TabItem x:Name="LauncherTab" Header="🚀  Lanceur &amp; Debloat">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.15*"/>
+              <ColumnDefinition Width="1.35*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{DynamicResource GlassCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="12" Padding="15" Margin="0,0,12,0">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,10">
+                  <StackPanel>
+                    <TextBlock Text="Catalogue des outils &amp; scripts" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Text="Sélectionnez une action ou double-cliquez pour exécuter." Foreground="{DynamicResource Muted}" FontSize="12"/>
+                  </StackPanel>
+                  <Button Content="↻ Actualiser" DockPanel.Dock="Right" Padding="10,6" Click="ReloadConfigButton_Click"/>
+                </DockPanel>
+
+                <Grid Grid.Row="1" Margin="0,0,0,10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="165"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="SearchCommandBox" Height="36" VerticalContentAlignment="Center" TextChanged="SearchCommandBox_TextChanged" ToolTip="Filtrer par nom ou catégorie…"/>
+                  <ComboBox x:Name="CategoryFilterBox" Grid.Column="1" Margin="8,0,0,0" SelectionChanged="CategoryFilterBox_SelectionChanged"/>
+                </Grid>
+
+                <DataGrid x:Name="CommandsGrid" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" Grid.Row="2" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#1CFFFFFF"
+                          Background="#7A0C121D" Foreground="{DynamicResource Text}" BorderBrush="#26FFFFFF" BorderThickness="1"
+                          RowBackground="#66131B29" AlternatingRowBackground="#7E182233" SelectionMode="Single"
+                          SelectionChanged="CommandsGrid_SelectionChanged" MouseDoubleClick="CommandsGrid_MouseDoubleClick">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="OUTIL / SCRIPT" Binding="{Binding Nom}" Width="*"/>
+                    <DataGridTextColumn Header="CATÉGORIE" Binding="{Binding Categorie}" Width="125"/>
+                    <DataGridTextColumn Header="MODE" Binding="{Binding ModeLabel}" Width="105"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+
+                <Border Grid.Row="3" Background="#9C0F1624" BorderBrush="#2EFFFFFF" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,10,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="SelectedCommandTitle" Text="Debloat &amp; Optimisation Windows (Chris Titus WinUtil)" FontWeight="Bold" FontSize="13.5"/>
+                    <TextBlock x:Name="SelectedCommandDesc" Text="Ouvre l'utilitaire graphique complet de Chris Titus Tech." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,8"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBox x:Name="ExtraArgBox" Height="36" VerticalContentAlignment="Center" ToolTip="Paramètre optionnel passé à la commande ou au script"/>
+                      <Button x:Name="RunAdminButton" Grid.Column="1" Content="🛡 Exécuter (Admin)" Margin="8,0,0,0" Height="36" Click="RunAdminButton_Click"/>
+                      <Button x:Name="RunCommandButton" Grid.Column="2" Content="▶  Exécuter" Margin="8,0,0,0" Height="36" Background="{DynamicResource Accent}" BorderBrush="{DynamicResource AccentHover}" Click="RunCommandButton_Click"/>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="{DynamicResource GlassCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="12" Padding="15">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,10">
+                  <StackPanel>
+                    <TextBlock Text="Console d'exécution en direct" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Text="Sortie temps réel de PowerShell, winget et de vos scripts." Foreground="{DynamicResource Muted}" FontSize="12"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="📂 Dossier scripts" Margin="0,0,8,0" Padding="10,6" Click="OpenScriptsFolderButton_Click"/>
+                    <Button Content="📋 Copier" Margin="0,0,8,0" Padding="10,6" Click="CopyConsoleButton_Click"/>
+                    <Button Content="Effacer" Padding="10,6" Click="ClearConsoleButton_Click"/>
+                  </StackPanel>
+                </DockPanel>
+
+                <TextBox x:Name="ConsoleOutputBox" Grid.Row="1" IsReadOnly="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" FontSize="12.5" Background="#A8090E17" Foreground="#E6ECF8"
+                         BorderBrush="#26FFFFFF" Padding="12" VerticalContentAlignment="Top"/>
+
+                <DockPanel Grid.Row="2" Margin="0,10,0,0">
+                  <TextBlock Text="Astuce : Les outils graphiques comme WinUtil s'ouvrent automatiquement dans une fenêtre PowerShell dédiée." Foreground="{DynamicResource Muted}" FontSize="11.5" VerticalAlignment="Center"/>
+                  <Button x:Name="StopProcessButton" Content="✕ Arrêter le processus" DockPanel.Dock="Right" IsEnabled="False" Padding="11,6" Click="StopProcessButton_Click"/>
+                </DockPanel>
+              </Grid>
+            </Border>
+          </Grid>
+        </TabItem>
+
+        <TabItem x:Name="OrganizerTab" Header="📁  Organisateur de fichiers">
+          <Border Background="{DynamicResource GlassCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="12" Padding="16">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+              </Grid.RowDefinitions>
+
+              <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <Label Content="DOSSIER CIBLE À ORGANISER"/>
+                  <TextBox x:Name="TargetFolderBox" Height="38" VerticalContentAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="Parcourir…" VerticalAlignment="Bottom" Height="38" Margin="10,0,8,0" Click="BrowseTargetFolderButton_Click"/>
+                <Button Grid.Column="2" Content="🔍 Analyser &amp; Aperçu" VerticalAlignment="Bottom" Height="38" Background="{DynamicResource Accent}" BorderBrush="{DynamicResource AccentHover}" Click="AnalyzeFolderButton_Click"/>
+              </Grid>
+
+              <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                <CheckBox x:Name="DetectDuplicatesBox" Content="Isoler les doublons exacts (empreinte SHA-256) dans le sous-dossier '_Doublons'" IsChecked="True" VerticalAlignment="Center"/>
+                <TextBlock x:Name="OrgaSummaryText" DockPanel.Dock="Right" Text="Aucune analyse effectuée." Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+              </DockPanel>
+
+              <DataGrid x:Name="OrgaPreviewGrid" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" Grid.Row="2" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                        HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#1CFFFFFF"
+                        Background="#7A0C121D" Foreground="{DynamicResource Text}" BorderBrush="#26FFFFFF" BorderThickness="1"
+                        RowBackground="#66131B29" AlternatingRowBackground="#7E182233">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="CATÉGORIE / MOTIF" Binding="{Binding Motif}" Width="165"/>
+                  <DataGridTextColumn Header="FICHIER SOURCE" Binding="{Binding FileName}" Width="*"/>
+                  <DataGridTextColumn Header="DESTINATION PRÉVUE" Binding="{Binding DestinationPreview}" Width="*"/>
+                </DataGrid.Columns>
+              </DataGrid>
+
+              <DockPanel Grid.Row="3" Margin="0,12,0,0">
+                <Button Content="📂 Ouvrir le dossier cible" Click="OpenTargetFolderButton_Click"/>
+                <Button x:Name="ApplyOrgaButton" DockPanel.Dock="Right" Content="✓ Appliquer le tri validé" IsEnabled="False" Background="{DynamicResource Emerald}" BorderBrush="#6EE7B7" Foreground="#0B1912" Click="ApplyOrgaButton_Click"/>
+              </DockPanel>
+            </Grid>
+          </Border>
+        </TabItem>
+
+        <TabItem x:Name="VideoTab" Header="🎬  VideoAVI">
+          <local:VideoAviView x:Name="VideoView"/>
+        </TabItem>
+
+        <TabItem x:Name="ScriptsTab" Header="🧩  Scripts &amp; Configuration">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1.15*"/>
+              <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{DynamicResource GlassCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,12,0">
+              <StackPanel>
+                <TextBlock Text="Ajouter un outil ou un script au lanceur" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Text="Les entrées sont sauvegardées dans config.json à côté de l'application." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,12"/>
+
+                <Label Content="NOM AFFICHÉ DANS LE CATALOGUE"/>
+                <TextBox x:Name="NewCmdNameBox" MinHeight="38" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Margin="0,0,8,0">
+                    <Label Content="CATÉGORIE"/>
+                    <ComboBox x:Name="NewCmdCategoryBox" SelectedIndex="0">
+                      <ComboBoxItem Content="Scripts Perso"/>
+                      <ComboBoxItem Content="Debloat &amp; Tweaks"/>
+                      <ComboBoxItem Content="Mises à jour"/>
+                      <ComboBoxItem Content="Maintenance"/>
+                      <ComboBoxItem Content="Réseau"/>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                    <Label Content="TYPE D'EXÉCUTION"/>
+                    <ComboBox x:Name="NewCmdTypeBox" SelectedIndex="0" SelectionChanged="NewCmdTypeBox_SelectionChanged">
+                      <ComboBoxItem Content="Commande PowerShell"/>
+                      <ComboBoxItem Content="Fichier script (.ps1 / .bat)"/>
+                    </ComboBox>
+                  </StackPanel>
+                </Grid>
+
+                <Label x:Name="NewCmdValueLabel" Content="COMMANDE POWERSHELL"/>
+                <DockPanel Margin="0,0,0,10">
+                  <Button x:Name="ImportScriptFileButton" DockPanel.Dock="Right" Content="Importer .ps1/.bat…" Visibility="Collapsed" Margin="8,0,0,0" Click="ImportScriptFileButton_Click"/>
+                  <TextBox x:Name="NewCmdValueBox" MinHeight="38"/>
+                </DockPanel>
+
+                <Label Content="DESCRIPTION COURTE (OPTIONNEL)"/>
+                <TextBox x:Name="NewCmdDescBox" MinHeight="38" Margin="0,0,0,10"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,14">
+                  <CheckBox x:Name="NewCmdAdminBox" Content="Exécuter en tant qu'administrateur" Margin="0,0,18,0"/>
+                  <CheckBox x:Name="NewCmdInteractiveBox" Content="Ouvrir dans une fenêtre PowerShell externe"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal">
+                  <Button Content="＋ Enregistrer dans config.json" Background="{DynamicResource Accent}" BorderBrush="{DynamicResource AccentHover}" Click="AddCommandButton_Click"/>
+                  <Button Content="🗑 Supprimer la sélection du catalogue" Margin="10,0,0,0" Click="DeleteSelectedCommandButton_Click"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Background="{DynamicResource GlassCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="12" Padding="16">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,10">
+                  <StackPanel>
+                    <TextBlock Text="Dossier scripts_perso" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Text="Glissez-déposez vos .ps1 ou .bat n'importe où dans la fenêtre." Foreground="{DynamicResource Muted}" FontSize="12"/>
+                  </StackPanel>
+                  <Button Content="↻" DockPanel.Dock="Right" Padding="10,6" Click="RefreshLocalScriptsButton_Click"/>
+                </DockPanel>
+
+                <ListBox x:Name="LocalScriptsList" Grid.Row="1" Background="#7A0C121D" Foreground="{DynamicResource Text}"
+                         BorderBrush="#26FFFFFF" BorderThickness="1" FontFamily="Consolas" FontSize="12.5" Padding="6"/>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+                  <Button Content="▶ Lancer le script sélectionné" Background="{DynamicResource Accent}" BorderBrush="{DynamicResource AccentHover}" Margin="0,0,8,0" Click="RunLocalScriptButton_Click"/>
+                  <Button Content="📂 Ouvrir scripts_perso" Click="OpenScriptsFolderButton_Click"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
+        </TabItem>
+
+        <TabItem x:Name="UpdatesTab" Header="🎨  Thèmes &amp; Mises à jour">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="1*"/>
+              <ColumnDefinition Width="1.15*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{DynamicResource GlassCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,12,0">
+              <StackPanel>
+                <TextBlock Text="Apparence &amp; Thèmes Windows 11" FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock Text="Personnalisez la couleur d'accentuation et la transparence de la fenêtre." Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,14"/>
+
+                <Label Content="PALETTE DE COULEURS"/>
+                <ComboBox x:Name="ThemeSelectorBox" Margin="0,0,0,14" SelectionChanged="ThemeSelectorBox_SelectionChanged">
+                  <ComboBoxItem Content="Violet Nocturne (Défaut)"/>
+                  <ComboBoxItem Content="Émeraude Cyber"/>
+                  <ComboBoxItem Content="Bleu Cobalt Win11"/>
+                  <ComboBoxItem Content="Ambre &amp; Graphite"/>
+                </ComboBox>
+
+                <Label Content="EFFET DE TRANSPARENCE WINDOWS 11"/>
+                <ComboBox x:Name="BackdropSelectorBox" Margin="0,0,0,14" SelectionChanged="BackdropSelectorBox_SelectionChanged">
+                  <ComboBoxItem Content="Acrylic Windows 11 (Transparence marquée)"/>
+                  <ComboBoxItem Content="Mica Windows 11 (Transparence subtile)"/>
+                  <ComboBoxItem Content="Sombre Opaque (Contraste maximal)"/>
+                </ComboBox>
+
+                <Border Background="#9C0F1624" BorderBrush="#2AFFFFFF" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,4,0,0">
+                  <StackPanel>
+                    <TextBlock Text="Intégration native Windows 11" FontWeight="SemiBold" FontSize="13"/>
+                    <TextBlock Text="OrgaLanceur est compilé en .NET 8 WPF autonome : aucun Python, pip ou module externe n'est requis sur le PC cible. Le module VideoAVI télécharge automatiquement yt-dlp et FFmpeg à sa première ouverture." Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Background="{DynamicResource GlassCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="12" Padding="16">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Margin="0,0,0,12">
+                  <TextBlock Text="Centre de mises à jour (winget &amp; Outils)" FontSize="16" FontWeight="SemiBold"/>
+                  <TextBlock Text="Vérifiez et mettez à jour vos logiciels Windows ainsi que les sources winget." Foreground="{DynamicResource Muted}" FontSize="12"/>
+                </StackPanel>
+
+                <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+                  <Button Content="🔍 Vérifier les mises à jour winget" Background="{DynamicResource Accent}" BorderBrush="{DynamicResource AccentHover}" Margin="0,0,8,8" Click="CheckWingetUpdatesButton_Click"/>
+                  <Button Content="⬇ Tout mettre à jour (winget --all --include-unknown)" Margin="0,0,8,8" Click="UpgradeAllWingetButton_Click"/>
+                  <Button Content="↻ Actualiser les sources winget" Margin="0,0,8,8" Click="UpdateWingetSourcesButton_Click"/>
+                </WrapPanel>
+
+                <TextBox x:Name="UpdateLogBox" Grid.Row="2" IsReadOnly="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" FontSize="12" Background="#A8090E17" Foreground="#E6ECF8"
+                         BorderBrush="#26FFFFFF" Padding="12" VerticalContentAlignment="Top"
+                         Text="Cliquez sur « Vérifier les mises à jour winget » pour analyser les applications installées."/>
+              </Grid>
+            </Border>
+          </Grid>
+        </TabItem>
+
+      </TabControl>
+
+      <Border x:Name="HostStatusBar" Grid.Row="2" Background="{DynamicResource GlassCardElevated}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1" CornerRadius="12" Padding="14,10" Margin="0,12,0,0">
+        <DockPanel>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border x:Name="PhaseBadge" Background="#B8143328" BorderBrush="#CC2E8B64" BorderThickness="1" CornerRadius="6" Padding="9,3" Margin="0,0,10,0">
+              <TextBlock x:Name="PhaseText" Text="✓ PRÊT" FontSize="11" FontWeight="Bold" Foreground="#6EE7B7"/>
+            </Border>
+            <TextBlock x:Name="StatusText" Text="Prêt. Sélectionnez un outil, glissez un script ou lancez Debloat WinUtil." Foreground="{DynamicResource Text}" FontSize="13" VerticalAlignment="Center"/>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+            <TextBlock x:Name="CountSummaryText" Text="8 outils disponibles" Foreground="{DynamicResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <Button Content="📂 Ouvrir le dossier app" Padding="11,6" Click="OpenAppFolderButton_Click"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
