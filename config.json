@@ -1,0 +1,133 @@
+{
+  "theme": "Violet",
+  "backdrop": 0,
+  "categories": {
+    "Images": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".gif",
+      ".webp",
+      ".bmp",
+      ".svg",
+      ".ico"
+    ],
+    "Documents": [
+      ".pdf",
+      ".doc",
+      ".docx",
+      ".odt",
+      ".xls",
+      ".xlsx",
+      ".csv",
+      ".txt",
+      ".md",
+      ".pptx"
+    ],
+    "Archives": [
+      ".zip",
+      ".rar",
+      ".7z",
+      ".tar",
+      ".gz"
+    ],
+    "Installateurs": [
+      ".exe",
+      ".msi",
+      ".msix"
+    ],
+    "Videos_Audio": [
+      ".mp4",
+      ".mkv",
+      ".avi",
+      ".mov",
+      ".mp3",
+      ".wav",
+      ".flac"
+    ],
+    "Scripts_Code": [
+      ".ps1",
+      ".bat",
+      ".cmd",
+      ".py",
+      ".cs",
+      ".java",
+      ".json",
+      ".xml"
+    ]
+  },
+  "commandes": [
+    {
+      "nom": "Debloat & Optimisation Windows (Chris Titus WinUtil)",
+      "categorie": "Debloat & Tweaks",
+      "type": "powershell",
+      "commande": "irm https://christitus.com/win | iex",
+      "interactif": true,
+      "admin": true,
+      "description": "Ouvre l'utilitaire graphique complet de Chris Titus Tech (Debloat, Tweaks, Installateurs, Mises à jour)."
+    },
+    {
+      "nom": "Lister les mises à jour disponibles (winget upgrade)",
+      "categorie": "Mises à jour",
+      "type": "powershell",
+      "commande": "winget upgrade --include-unknown",
+      "interactif": false,
+      "admin": false,
+      "description": "Affiche tous les logiciels installés disposant d'une mise à jour via winget."
+    },
+    {
+      "nom": "Tout mettre à jour automatiquement (winget --all --include-unknown)",
+      "categorie": "Mises à jour",
+      "type": "powershell",
+      "commande": "winget upgrade --all --include-unknown --silent --accept-package-agreements --accept-source-agreements",
+      "interactif": false,
+      "admin": true,
+      "description": "Met à jour silencieusement toutes les applications gérées par winget."
+    },
+    {
+      "nom": "Nettoyer les fichiers temporaires (> 7 jours)",
+      "categorie": "Maintenance",
+      "type": "script_ps",
+      "fichier": "nettoyer_cache_temp.ps1",
+      "interactif": false,
+      "admin": false,
+      "description": "Supprime en toute sécurité les fichiers temporaires anciens du dossier %TEMP%."
+    },
+    {
+      "nom": "Diagnostic réseau & DNS complet",
+      "categorie": "Réseau",
+      "type": "script_ps",
+      "fichier": "diagnostic_reseau.ps1",
+      "interactif": false,
+      "admin": false,
+      "description": "Vérifie les interfaces IPv4 actives, la passerelle par défaut, les serveurs DNS et la connectivité."
+    },
+    {
+      "nom": "Vider le cache DNS Windows",
+      "categorie": "Réseau",
+      "type": "powershell",
+      "commande": "ipconfig /flushdns",
+      "interactif": false,
+      "admin": false,
+      "description": "Réinitialise le cache de résolution DNS local."
+    },
+    {
+      "nom": "Vérifier l'espace disque (tous les lecteurs)",
+      "categorie": "Maintenance",
+      "type": "powershell",
+      "commande": "Get-PSDrive -PSProvider FileSystem | Select-Object Name, @{N='Utilise(Go)';E={[math]::Round($_.Used/1GB,2)}}, @{N='Libre(Go)';E={[math]::Round($_.Free/1GB,2)}} | Format-Table -AutoSize",
+      "interactif": false,
+      "admin": false,
+      "description": "Affiche l'espace utilisé et disponible sur chaque partition."
+    },
+    {
+      "nom": "Réparer l'image système Windows (DISM / SFC)",
+      "categorie": "Maintenance",
+      "type": "script_ps",
+      "fichier": "reparer_systeme.ps1",
+      "interactif": false,
+      "admin": true,
+      "description": "Exécute DISM /RestoreHealth puis sfc /scannow pour réparer les fichiers système."
+    }
+  ]
+}
